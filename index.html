@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Родословная · Семейный архив</title>
+<style>@font-face{font-family:googlesans;font-weight:400 700;font-display:swap;src:url('googlesans-cyrillic.woff2') format('woff2');unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:googlesans;font-weight:400 700;font-display:swap;src:url('googlesans-latin.woff2') format('woff2');unicode-range:U+0000-03FF,U+2000-206F,U+20AC,U+2190-21FF}
+@font-face{font-family:lora;font-weight:400 700;font-display:swap;src:url('lora-cyrillic.woff2') format('woff2');unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:lora;font-weight:400 700;font-display:swap;src:url('lora-latin.woff2') format('woff2');unicode-range:U+0000-03FF,U+2000-206F,U+20AC,U+2190-21FF}
+
+*{box-sizing:border-box}body{margin:0;background:#f9f8f2;color:#233f33;min-height:100dvh;font:16px/1.5 googlesans,Arial,sans-serif;display:grid;place-items:center;padding:clamp(16px,5vw,85px)}
+main{max-width:1220px;width:100%;margin:auto}
+header{display:flex;align-items:center;gap:12px;font:600 25px lora,Georgia,serif;margin:0 10px 24px}header svg{color:#32654b}
+article{overflow:hidden;position:relative;background:#ffedc9;border-radius:38px;isolation:isolate}article:before{content:"";position:absolute;inset:0;background:url('valley.webp') center right/cover no-repeat;z-index:-2}
+article:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffefd0 2%,#fff0d4f7 25%,#fff0d4e5 34%,#fff0d400 70%);z-index:-1}
+section{padding:clamp(30px,5vw,80px);max-width:600px;width:54%}h1{font:500 clamp(43px,4.7vw,72px)/1.07 lora,Georgia,serif;letter-spacing:-.05em;margin:28px 0 16px}
+p{margin:10px 0 25px;max-width:380px;color:#3c4b38}input,button,a.btn{border:0;font:inherit;border-radius:32px;min-height:54px;padding:12px 22px;background:#fffaf0;color:inherit;outline-offset:3px}
+input{width:100%;max-width:380px;border:1px solid #908975;display:block}button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:14px;font-weight:600;background:#215a40;color:white;text-decoration:none;cursor:pointer;margin-top:12px;padding-inline:26px}
+button:hover,a.btn:hover{background:#123d29}button:disabled{opacity:.7}footer{margin:19px 10px 0;color:#60695e;font-size:14px}small{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
+#notice{font-size:15px;margin-top:8px;max-width:390px;color:#8e2c14;font-weight:550}#notice:empty{display:none}summary{cursor:pointer;font-size:15px;padding:14px 0;width:fit-content}details input{font-family:monospace;font-size:14px;min-height:48px}details button{font-size:14px;min-height:44px;background:#e0e9ce;color:#264231}details button:hover{background:#d2dfbd}
+@media(max-width:850px){section{width:75%}article:after{background:linear-gradient(90deg,#ffefd0,#fff0d4ef 40%,transparent 100%)}}
+@media(max-width:620px){body{padding:16px}article{display:flex;flex-direction:column;border-radius:28px}article:before{position:relative;height:clamp(140px,44vw,230px);background-position:82% center;order:1}article:after{top:auto;height:clamp(140px,44vw,230px);background:linear-gradient(#ffedc9,transparent 28%)}section{width:100%;padding:28px 24px 12px}h1{font-size:42px;margin-top:20px}p{margin-bottom:14px}header{font-size:21px;margin:6px 6px 18px}button,a.btn{width:100%}footer{margin:16px 5px}}
+</style></head>
+<body><main><header><svg aria-hidden="true" width="38" height="38" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor"><path d="M21 2C11 9 16 15 21 19C26 15 31 9 21 2ZM4 9C3 20 11 22 17 21C17 16 14 10 4 9ZM38 9C39 20 31 22 25 21C25 16 28 10 38 9Z"/><path d="M2 23C6 32 12 32 17 28C14 24 11 22 2 23ZM40 23C36 32 30 32 25 28C28 24 31 22 40 23Z" opacity=".8"/></g><path d="M21 16V35M9 15Q21 23 21 30Q21 23 33 15M21 34Q18 38 11 38M21 34Q24 38 31 38M21 36V40" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+Родословная</header><article><section>
+<small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg> Только для семьи</small>
+
+<h1>Семейный<br>архив</h1><p>Здесь собраны истории нескольких поколений, семейное древо и архивные документы. Для просмотра нужен ключ семьи.</p>
+<form><input aria-label="Ключ семьи" placeholder="Ключ семьи" type="password" id="key" autocomplete="off" spellcheck="false" required>
+<div aria-live="polite" id="notice"></div><button type="submit">Открыть архив <span aria-hidden="true">→</span></button></form>
+<noscript>Для открытия архива включите JavaScript в браузере.</noscript>
+</section></article><footer>Браузер расшифрует материалы на вашем устройстве. Страница не сохраняет введённый ключ.</footer></main>
+<script>
+(async function(){
+ const field=document.querySelector('#key'),form=document.querySelector('form'),btn=form.querySelector('button'),note=document.querySelector('#notice');
+ const initial=new URLSearchParams(location.hash.slice(1)).get('key');
+ if(location.hash)history.replaceState(null,'',location.pathname);
+ async function unlock(k){
+  btn.disabled=true;btn.textContent='Открываем…';note.textContent='';
+  let msg='Ключ не подошёл. Скопируйте его целиком из файла Access.html.';
+  try {
+   if(!crypto.subtle) {msg='Для доступа нужна защищённая страница HTTPS и современный браузер.';throw Error()}
+   k=k.trim().split('#key=').pop();
+   if(!/^[a-zA-Z0-9_-]{43}$/.test(k))throw Error();
+   const bytes=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+   let secret=await crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,['decrypt']);
+   let badKey=msg;msg='Не удалось загрузить архив. Проверьте соединение и повторите попытку.';
+   let r=await fetch('collection.bin',{cache:'no-store'}); if(!r.ok)throw Error();
+   let data=new Uint8Array(await r.arrayBuffer());msg=badKey;
+   let decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},secret,data.slice(12));
+   field.value='';document.open();document.write(new TextDecoder().decode(decoded));document.close()
+  } catch(e){btn.disabled=false;btn.textContent='Открыть архив →';note.textContent=msg;field.focus();field.select()}
+ }
+ form.onsubmit=e=>{e.preventDefault();unlock(field.value)};if(initial)await unlock(initial);
+})();
+</script></body></html>
