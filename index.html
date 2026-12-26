@@ -31,106 +31,74 @@ input[aria-invalid=true]{border:2px solid #a43519}
 #key::placeholder{font-size:16px;letter-spacing:normal}
 button#reveal{position:absolute;right:5px;top:50%;transform:translateY(-50%);border-radius:25px;padding:8px 13px;width:auto;min-height:44px;background:transparent;color:#22563e;margin:0;font-size:15px}
 button#reveal:hover{background:#e5efdc}
-.save{display:flex;align-items:center;gap:11px;min-height:44px;margin:9px 0 0;font-weight:450;cursor:pointer;font-size:15px}
-#remember{flex:0 0 19px;width:19px;height:19px;min-height:19px;padding:0;margin:0;accent-color:#215a40}
-button.quiet{color:#24563f;background:transparent;padding-inline:12px;font-size:15px}
-button.quiet:hover{background:#fffaf0}#copied:not(:empty),#url{margin-top:12px}
-#intro{max-width:365px}#notice{font-size:15px}
-@media(max-width:620px){.save{font-size:14px}.quiet{margin-top:3px}section{padding-top:23px}#intro{margin-bottom:16px}.codebox input{max-width:none}}
+@media(max-width:620px){section{padding-top:23px}.codebox input{max-width:none}}
+h1{margin-top:24px;margin-bottom:32px;letter-spacing:-.04em}#enter{margin-top:18px}form label{margin-bottom:10px}::selection{background:#d7e6bf;color:#183522}
 </style></head>
 <body><main><header><svg aria-hidden="true" width="38" height="38" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor"><path d="M21 2C11 9 16 15 21 19C26 15 31 9 21 2ZM4 9C3 20 11 22 17 21C17 16 14 10 4 9ZM38 9C39 20 31 22 25 21C25 16 28 10 38 9Z"/><path d="M2 23C6 32 12 32 17 28C14 24 11 22 2 23ZM40 23C36 32 30 32 25 28C28 24 31 22 40 23Z" opacity=".8"/></g><path d="M21 16V35M9 15Q21 23 21 30Q21 23 33 15M21 34Q18 38 11 38M21 34Q24 38 31 38M21 36V40" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
 Родословная</header><article><section>
 <small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg> Только для семьи</small>
-
 <h1>Семейный<br>архив</h1>
-<p id="intro">Введите семейный PIN-код.</p>
 <form novalidate>
- <div id="inviteBox" hidden>
-  <label for="invite">Семейная ссылка</label>
-  <input id="invite" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Вставьте ссылку" aria-describedby="notice">
- </div>
- <label for="key">PIN-код</label>
- <div class="codebox">
-  <input type="password" id="key" inputmode="numeric" enterkeyhint="go" autocomplete="off" spellcheck="false" maxlength="4" placeholder="4 цифры" aria-describedby="notice" required>
-  <button type="button" id="reveal" aria-pressed="false" aria-label="Показать PIN-код">Показать</button>
- </div>
- <div aria-live="polite" role="status" id="notice"></div>
- <label class="save"><input id="remember" type="checkbox" checked><span>Запомнить ссылку в этом браузере</span></label>
- <button type="submit">Открыть архив <span aria-hidden="true">→</span></button>
- <button id="forget" type="button" class="quiet" hidden>Забыть ссылку</button>
+<label for="key">Введите четыре цифры</label>
+<div class="codebox"><input id="key" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="PIN-код" autocomplete="off" aria-describedby="notice" required><button type="button" id="reveal" aria-controls="key" aria-pressed="false">Показать</button></div>
+<div role="status" id="notice"></div>
+<button type="submit" id="enter">Открыть архив <span aria-hidden="true">→</span></button>
 </form>
-<noscript>Для открытия архива включите JavaScript в браузере.</noscript>
-</section></article><footer>PIN-код нужен при каждом входе. На общем устройстве снимите галочку.</footer></main>
+<noscript>Для просмотра включите JavaScript в браузере.</noscript>
+</section></article><footer>Семейное древо, фотографии и документы</footer></main>
+<script src="argon2.min.js"></script>
 <script>
-(function(){
- 'use strict';
- const $=id=>document.getElementById(id);
- const field=$('key'),form=document.querySelector('form'),btn=form.querySelector('button[type="submit"]'),note=$('notice');
- const storeKey='family-herbarium.invitation.v1', mark='family-herbarium/invitation/v1';
- const incoming=new URLSearchParams(location.hash.slice(1)),fromLink=incoming.get('family');
- if(location.hash) history.replaceState(null,'',location.pathname);
- function valid(x){return typeof x==='string' && /^[A-Za-z0-9_-]{102}$/.test(x)}
- function unbase64(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0))}
- function read(){try{return localStorage.getItem(storeKey)}catch(e){return null}}
- function clearSaved(){try{localStorage.removeItem(storeKey)}catch(e){}}
- let token=valid(fromLink)?fromLink:read();
- if(!valid(token))token=null;
- const generic='Для первого входа откройте ссылку из файла Access.html или вставьте её ниже.';
- function ready(){
-  $('inviteBox').hidden=!!token;
-  $('intro').textContent=token?'Введите семейный PIN-код.':generic;
-  $('forget').hidden=!token;
+(()=>{
+'use strict';
+try{localStorage.removeItem('family-herbarium.invitation.v1')}catch{}
+if(location.hash) try{history.replaceState(null,'',location.pathname)}catch{}
+const field=document.getElementById('key'),reveal=document.getElementById('reveal'),enter=document.getElementById('enter'),notice=document.getElementById('notice'),form=document.querySelector('form');
+const original=enter.innerHTML,plain=new TextEncoder();
+const packed=Uint8Array.from(atob('7kmMTOjK/gMQ3aZGxxgaeyg3CtVrehl/vSH8oDE3aOaI1gHMgNUfj1CAeb4i0PpSZYYum0KXw1amMXxzlEwF485rFRAZopAS16K7YQ=='),ch=>ch.charCodeAt(0));
+reveal.onclick=()=>{const show=field.type==='password';field.type=show?'text':'password';reveal.textContent=show?'Скрыть':'Показать';reveal.setAttribute('aria-pressed',String(show));field.focus()};
+field.oninput=()=>{field.value=field.value.replace(/\D/g,'').slice(0,4);notice.textContent='';field.removeAttribute('aria-invalid')};
+function retry(message,invalid){
+ field.readOnly=false;enter.disabled=false;enter.innerHTML=original;notice.textContent=message;
+ if(invalid){field.setAttribute('aria-invalid','true');field.focus();field.select()}
+}
+async function load(path){
+ const r=await fetch(path,{credentials:'omit',referrerPolicy:'no-referrer',cache:path==='collection.bin'?'no-store':'default'});
+ if(!r.ok)throw Error('fetch');
+ return new Uint8Array(await r.arrayBuffer())
+}
+form.onsubmit=async ev=>{
+ ev.preventDefault();if(enter.disabled)return;
+ if(!/^[0-9]{4}$/.test(field.value))return retry('Введите все четыре цифры.',true);
+ if(!self.crypto?.subtle||!self.hashwasm?.argon2id)return retry('Проверка кода не загрузилась. Обновите страницу в современном браузере.');
+ enter.disabled=true;field.readOnly=true;notice.textContent='';enter.textContent='Проверяем код…';
+ let stage=0;
+ try{
+  const bits=await hashwasm.argon2id({password:field.value,salt:packed.slice(0,16),parallelism:1,iterations:5,memorySize:65536,hashLength:32,outputType:'binary'});
+  const lock=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['unwrapKey']);bits.fill(0);
+  stage=1;
+  const key=await crypto.subtle.unwrapKey('raw',packed.slice(28),lock,{name:'AES-GCM',iv:packed.slice(16,28),additionalData:plain.encode('family-herbarium/v2')},'AES-GCM',false,['decrypt']);
+  stage=2;enter.textContent='Открываем архив…';
+  const content=await load('collection.bin');
+  const doc=await crypto.subtle.decrypt({name:'AES-GCM',iv:content.slice(0,12)},key,content.slice(12));
+  field.value='';
+  const imageCache=new Map();
+  window.familyPicture=async name=>{
+   if(!name.startsWith('vault:'))return name;
+   if(imageCache.has(name))return imageCache.get(name);
+   const [,id,kind]=name.split(':');
+   if(!/^[a-f0-9]{32}$/.test(id)||!['png','jpeg','jpg','webp'].includes(kind))throw Error('picture');
+   const promise=(async()=>{
+    const blob=await load('pictures/'+id+'.bin');
+    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.slice(0,12),additionalData:plain.encode(id)},key,blob.slice(12));
+    return URL.createObjectURL(new Blob([data],{type:'image/'+kind}))
+   })();imageCache.set(name,promise);
+   try{return await promise}catch(err){imageCache.delete(name);throw err}
+  };
+  document.open();document.write(new TextDecoder().decode(doc));document.close()
+ }catch(err){
+  if(stage===1)return retry('Код не подошёл. Попробуйте ещё раз.',true);
+  retry(stage===0?'Браузер не смог запустить проверку. Закройте лишние вкладки и обновите страницу.':'Не удалось загрузить архив. Проверьте соединение и попробуйте ещё раз.')
  }
- ready();
- if(incoming.has('key'))note.textContent='Ключ изменился. Возьмите новую ссылку из файла Access.html.';
- if(fromLink&&!valid(fromLink))note.textContent='Ссылка неполная. Скопируйте её заново из файла Access.html.';
- function mask(show){
-  field.type=show?'text':'password';
-  $('reveal').textContent=show?'Скрыть':'Показать';
-  $('reveal').setAttribute('aria-pressed',String(show));
-  $('reveal').setAttribute('aria-label',show?'Скрыть PIN-код':'Показать PIN-код');
- }
- $('reveal').onclick=()=>{mask(field.type==='password');field.focus()};
- $('forget').onclick=()=>{
-  clearSaved();token=null;field.value='';$('invite').value='';mask(false);ready();
-  $('remember').checked=false;note.textContent='В этом браузере ссылка забыта.';$('invite').focus();
- };
- form.oninput=()=>{note.textContent='';field.removeAttribute('aria-invalid');$('invite').removeAttribute('aria-invalid')};
- function problem(el,msg){note.textContent=msg;el.setAttribute('aria-invalid','true');el.focus();el.select()}
- form.onsubmit=async e=>{
-  e.preventDefault();if(btn.disabled)return;
-  let invite=token;
-  if(!invite){
-   try{const u=new URL($('invite').value.trim());if(u.origin===location.origin && u.pathname===location.pathname)invite=new URLSearchParams(u.hash.slice(1)).get('family')}catch(ex){}
-   if(!valid(invite))return problem($('invite'),'Вставьте целиком семейную ссылку из Access.html.');
-  }
-  if(!/^[0-9]{4}$/.test(field.value))return problem(field,'Введите четыре цифры PIN-кода.');
-  if(!window.crypto?.subtle){note.textContent='Откройте защищённую страницу в современном браузере.';return}
-  let msg='PIN-код не подошёл. Проверьте четыре цифры и повторите попытку.';
-  const setBusy=busy=>{form.setAttribute('aria-busy',String(busy));for(const el of form.elements)el.disabled=busy};
-  mask(false);setBusy(true);note.textContent='';btn.textContent='Проверяем код…';
-  let pinError=true;
-  try {
-   const enc=new TextEncoder(),packed=unbase64(invite);
-   const pin=await crypto.subtle.importKey('raw',enc.encode(field.value),'PBKDF2',false,['deriveKey']);
-   const unwrap=await crypto.subtle.deriveKey({name:'PBKDF2',salt:packed.slice(0,16),iterations:1200000,hash:'SHA-256'},pin,{name:'AES-GCM',length:256},false,['unwrapKey']);
-   const secret=await crypto.subtle.unwrapKey('raw',packed.slice(28),unwrap,{name:'AES-GCM',iv:packed.slice(16,28),additionalData:enc.encode(mark)},'AES-GCM',false,['decrypt']);
-   pinError=false;field.value='';$('invite').value='';
-   token=invite;ready();
-   if(!$('remember').checked)clearSaved();
-   btn.textContent='Загружаем архив…';
-   msg='Не удалось загрузить архив. Проверьте соединение и повторите попытку.';
-   const r=await fetch('collection.bin',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
-   if(!r.ok)throw Error();
-   const data=new Uint8Array(await r.arrayBuffer());
-   btn.textContent='Открываем…';msg='Архив обновился. Откройте последнюю ссылку из файла Access.html.';
-   const page=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},secret,data.subarray(12));
-   if($('remember').checked){try{localStorage.setItem(storeKey,invite)}catch(e){}}
-   document.open();document.write(new TextDecoder().decode(page));document.close()
-  } catch(e){
-   setBusy(false);btn.textContent='Открыть архив →';field.value='';
-   if(pinError)problem(field,msg);else{note.textContent=msg;field.focus()}
-  }
- };
+};
 })();
 </script></body></html>
